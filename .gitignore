@@ -91,7 +91,7 @@ ipython_config.py
 #   install all needed dependencies.
 #Pipfile.lock
 
-# PEP 582; used by e.g. https://github.com/pypa/pip
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow
 __pypackages__/
 
 # Celery stuff
@@ -130,18 +130,10 @@ dmypy.json
 
 # Arquivos específicos do projeto
 dados_organizados.xlsx
+teste*.xlsx
 *.xlsx
-config.ini
-test_output/
-temp/
+!requirements.txt
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-
-# OS
+# Arquivos de sistema
 .DS_Store
 Thumbs.db
