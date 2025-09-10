@@ -1,0 +1,9 @@
+# Organizador de Dados - Dependências
+# Versão: 1.0.0
+
+# Biblioteca principal para manipulação de arquivos Excel
+openpyxl>=3.1.0
+
+# Dependências opcionais para melhor performance
+# (já incluídas no Python padrão, mas listadas para clareza)
+# typing-extensions>=4.0.0  # Para melhor suporte a type hints em versões antigas do Python
