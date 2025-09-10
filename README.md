@@ -30,13 +30,42 @@ cd organizador_dados
 # Instale as dependências
 pip install -r requirements.txt
 
-# Execute o programa
+# Execute o programa (escolha a interface)
+python run.py
+```
+
+### Interfaces Disponíveis
+
+#### 🖥️ Interface Gráfica (Recomendado)
+```bash
+python gui.py
+# ou
+python main.py --gui
+```
+
+#### 💻 Interface de Linha de Comando
+```bash
 python main.py
 ```
 
 ## 📖 Como Usar
 
-### Menu Principal
+### 🖥️ Interface Gráfica
+
+A interface gráfica oferece uma experiência visual intuitiva com:
+
+- **Área de Entrada**: Cole os dados diretamente na caixa de texto
+- **Visualização em Tempo Real**: Veja os dados processados em uma tabela organizada
+- **Estatísticas Dinâmicas**: Acompanhe estatísticas em tempo real
+- **Botões de Ação**:
+  - 🔄 **Processar Dados** - Processa o texto inserido
+  - 📊 **Exportar Excel** - Exporta dados para planilha
+  - 🧹 **Limpar Planilha** - Remove todos os dados da planilha
+  - 🗑️ **Limpar Dados** - Limpa dados atuais da interface
+  - 📁 **Abrir Excel** - Abre a planilha no Excel
+
+### 💻 Interface de Linha de Comando
+
 O sistema oferece as seguintes funcionalidades:
 
 1. **Processar texto e exportar para Excel** - Processa dados e exporta
