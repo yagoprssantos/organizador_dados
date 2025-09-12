@@ -212,6 +212,16 @@ def main():
     print("   • E-mails (formato padrão)")
     print("   • Celulares brasileiros (vários formatos)")
     
+    # Verificar se deve usar interface gráfica
+    if len(sys.argv) > 1 and sys.argv[1] == '--gui':
+        try:
+            from gui import main as gui_main
+            gui_main()
+            return
+        except ImportError as e:
+            print(f"❌ Erro ao carregar interface gráfica: {e}")
+            print("📝 Continuando com interface de linha de comando...")
+    
     organizador = OrganizadorDados()
     
     while True:
