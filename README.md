@@ -1,25 +1,29 @@
-# 🎯 Organizador de Dados
 
-**Sistema proprietário para organização e estruturação de dados de texto em planilhas Excel.**
+# Organizador de Dados
 
-## 📋 Sobre
+**Organize, valide e exporte dados pessoais para Excel de forma profissional, incremental e segura.**
 
-Este é um sistema desenvolvido para processar dados de texto bruto e organizá-los em planilhas Excel de forma estruturada e profissional. O sistema foi projetado para ser robusto, confiável e fácil de usar.
+Interface moderna • Validação robusta • Exportação incremental • Visualização avançada
 
-## ✨ Características Principais
+## Sobre o Projeto
 
-- **Processamento Inteligente**: Processa dados não padronizados com alta precisão
-- **Validação Robusta**: Valida CPF/CNPJ, e-mails e celulares brasileiros
-- **Exportação Profissional**: Gera planilhas Excel com formatação profissional
-- **Interface Intuitiva**: Menu interativo e amigável
-- **Tolerância a Erros**: Funciona mesmo com dados incompletos ou mal formatados
-- **Arquitetura Modular**: Código bem estruturado e documentado
+O Organizador de Dados é uma aplicação Python desktop para processar, validar e organizar dados pessoais (CPF/CNPJ, nome, e-mail, celular) de forma incremental e profissional. Possui interface gráfica inspirada no Windows 11, exportação incremental para Excel, detecção de duplicatas e visualizador/editor avançado.
 
-## 🚀 Instalação e Uso
+## Principais Funcionalidades
+
+- **Processamento inteligente**: Aceita dados com separadores variados (tabs, espaços, pipes)
+- **Validação robusta**: CPF/CNPJ, e-mails e celulares brasileiros com algoritmos oficiais
+- **Exportação incremental**: Dados são adicionados à planilha sem sobrescrever
+- **Detecção de duplicatas**: Por CPF/CNPJ e e-mail, com resolução interativa
+- **Visualizador/editor avançado**: Edição, validação visual e remoção de duplicatas
+- **Estatísticas detalhadas**: Relatórios de completude e qualidade
+- **Interface moderna**: Inspirada no Windows 11, responsiva e acessível
+
+## Instalação e Execução
 
 ### Pré-requisitos
 
-- Python 3.7 ou superior
+- Python 3.11 ou superior
 - pip (gerenciador de pacotes do Python)
 
 ### Instalação
@@ -31,141 +35,112 @@ cd organizador_dados
 
 # Instale as dependências
 pip install -r requirements.txt
-
-# Execute o programa (escolha a interface)
-python run.py
 ```
 
-### Interfaces Disponíveis
+## Como Usar
 
-#### 🖥️ Interface Gráfica (Instalação / Execução)
+### Interface Gráfica (GUI)
 
 ```bash
 python gui.py
-# ou
-python main.py --gui
 ```
 
-#### 💻 Interface de Linha de Comando (CLI)
+### Visualizador/Editor Avançado
+
+```bash
+python data_viewer.py
+```
+
+### Linha de Comando (CLI)
 
 ```bash
 python main.py
 ```
 
-## 📖 Como Usar
+### Principais Recursos da Interface Gráfica
 
-### 🖥️ Uso da Interface Gráfica
-
-A interface gráfica oferece uma experiência visual intuitiva com:
-
-- **Área de Entrada**: Cole os dados diretamente na caixa de texto
-- **Visualização em Tempo Real**: Veja os dados processados em uma tabela organizada
-- **Estatísticas Dinâmicas**: Acompanhe estatísticas em tempo real
+- **Entrada de Dados**: Cole ou digite dados na caixa de texto
+- **Tabela Visual**: Veja os dados processados em tempo real
+- **Estatísticas Dinâmicas**: Acompanhe a qualidade dos dados
 - **Botões de Ação**:
-  - 🔄 **Processar Dados** - Processa o texto inserido
-  - 📊 **Exportar Excel** - Exporta dados para planilha
-  - 🧹 **Limpar Planilha** - Remove todos os dados da planilha
-  - 🗑️ **Limpar Dados** - Limpa dados atuais da interface
-  - 📁 **Abrir Excel** - Abre a planilha no Excel
+  - Processar Dados: Adiciona dados à tabela
+  - Exportar Excel: Salva tudo em uma planilha
+  - Limpar Planilha: Remove todos os dados do Excel
+  - Limpar Dados: Limpa apenas a interface
+  - Abrir Excel: Abre a planilha gerada
 
-### 💻 Uso da Interface de Linha de Comando
+### CLI (Linha de Comando)
 
-O sistema oferece as seguintes funcionalidades:
+Permite processar, exportar, limpar e obter estatísticas dos dados via terminal.
+Veja `python main.py --help` para opções.
 
-1. **Processar texto e exportar para Excel** - Processa dados e exporta
-2. **Apenas exportar dados atuais** - Exporta dados já processados
-3. **Limpar planilha** - Remove todos os dados, mantendo cabeçalhos
-4. **Ver estatísticas** - Mostra estatísticas da planilha atual
-5. **Sair** - Encerra o programa
+### Formato de Entrada Aceito
 
-### Formato de Entrada
-
-Cole o texto com os dados no seguinte formato:
+Cole os dados no formato:
 
 ```text
-123.456.789-09 João Silva Santos joao.silva@email.com (11) 99999-9999
-987.654.321-00 Maria Oliveira Costa maria.oliveira@email.com (21) 88888-8888
-111.222.333-44 Pedro Santos Lima pedro.santos@email.com (31) 77777-7777
+123.456.789-09 João Silva joao@email.com (11) 99999-9999
+987.654.321-00 Maria Oliveira maria@email.com (21) 88888-8888
 ```
 
-**Especificações:**
+**Separadores:** Tabulação, múltiplos espaços ou pipes
 
-- Dados separados por **tabulação** ou **múltiplos espaços**
-- **CPF/CNPJ** sempre presente (com ou sem formatação)
-- **Nome** sempre presente (suporta acentos e espaços)
-- **E-mail** opcional (formato padrão)
-- **Celular** opcional (formatos brasileiros)
+**Campos:** CPF/CNPJ, Nome, E-mail (opcional), Celular (opcional)
 
 ### Saída
 
-O sistema gera um arquivo Excel (`dados_organizados.xlsx`) com formatação profissional:
+Gera o arquivo `dados_organizados.xlsx` com colunas:
 
-| CPF/CNPJ | Nome | E-mail | Celular |
-|----------|------|--------|---------|
-| 12345678909 | João Silva Santos | <joao.silva@email.com> | (11) 99999-9999 |
-| 98765432100 | Maria Oliveira Costa | <maria.oliveira@email.com> | (21) 88888-8888 |
+| CPF/CNPJ     | Nome           | E-mail           | Celular         |
+|--------------|----------------|------------------|-----------------|
+| 12345678909  | João Silva     | [joao@email.com](mailto:joao@email.com)   | (11) 99999-9999 |
+| 98765432100  | Maria Oliveira | [maria@email.com](mailto:maria@email.com)  | (21) 88888-8888 |
 
-## 🔧 Arquitetura do Sistema
+## Arquitetura do Projeto
 
 ```text
 organizador_dados/
-├── src/                    # Código fonte
-│   ├── validators.py      # Validação de dados
-│   ├── parser.py          # Processamento de texto
-│   └── excel_exporter.py  # Exportação para Excel
-├── tests/                  # Testes unitários
-├── main.py                # Programa principal
-├── requirements.txt       # Dependências
-└── README.md             # Documentação
+├── src/                # Código fonte principal
+│   ├── validators.py   # Validação de dados
+│   ├── parser.py       # Processamento de texto
+│   └── excel_exporter.py # Exportação Excel
+├── gui.py              # Interface gráfica principal
+├── data_viewer.py      # Visualizador/editor avançado
+├── main.py             # CLI e integração
+├── requirements.txt    # Dependências
+└── README.md           # Documentação
 ```
 
-## 🛡️ Validações Implementadas
+## Validações Implementadas
 
-### CPF/CNPJ
+**CPF/CNPJ:** Dígitos verificadores, formatos flexíveis, rejeição de sequências inválidas
+**E-mail:** Regex robusto, formato padrão
+**Celular:** Suporte a formatos nacionais, validação de DDD e dígito 9
 
-- Validação de dígitos verificadores
-- Verificação de sequências inválidas
-- Suporte a formatos com e sem pontuação
+## Testes
 
-### E-mail
-
-- Validação por regex robusto
-- Verificação de formato válido
-
-### Celular Brasileiro
-
-- Suporte a múltiplos formatos:
-  - `(61) 99999-9999`
-  - `61999999999`
-  - `+55 61 99999-9999`
-  - `61 99999-9999`
-- Validação de DDD brasileiro
-- Verificação de dígito 9 para celular
-
-## 🧪 Testes
-
-Para executar os testes unitários:
+Execute os testes unitários:
 
 ```bash
 python -m pytest tests/
 ```
 
-## 📊 Funcionalidades Avançadas
+## Funcionalidades Avançadas
 
-- **Adição Incremental**: Dados são adicionados à planilha existente
-- **Limpeza Automática**: Remove dados duplicados e normaliza formatos
-- **Formatação Profissional**: Cabeçalhos coloridos, colunas ajustadas
-- **Estatísticas Detalhadas**: Relatórios completos de processamento
-- **Tratamento de Erros**: Sistema robusto e tolerante a falhas
+- Adição incremental de dados
+- Detecção e remoção de duplicatas
+- Formatação profissional de planilhas
+- Estatísticas detalhadas e relatórios
+- Sistema robusto e tolerante a falhas
 
-## ⚠️ Aviso Legal
+## Aviso Legal
 
-**Este é um sistema proprietário e autoral. O código é de propriedade exclusiva do desenvolvedor e não pode ser copiado, modificado ou distribuído sem autorização expressa.**
+Este é um sistema proprietário e autoral. O código é de propriedade exclusiva do desenvolvedor e não pode ser copiado, modificado ou distribuído sem autorização expressa.
 
-## 📞 Suporte
+## Suporte
 
-Para dúvidas ou suporte técnico, entre em contato através dos canais oficiais.
+Para dúvidas ou suporte técnico, entre em contato com o desenvolvedor.
 
 ---
 
-**Desenvolvido com excelência técnica para organizar dados de forma eficiente e confiável.**
+**Desenvolvido com excelência para organização eficiente de dados.**
