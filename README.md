@@ -18,10 +18,12 @@ Este é um sistema desenvolvido para processar dados de texto bruto e organizá-
 ## 🚀 Instalação e Uso
 
 ### Pré-requisitos
+
 - Python 3.7 ou superior
 - pip (gerenciador de pacotes do Python)
 
 ### Instalação
+
 ```bash
 # Clone o repositório
 git clone <url-do-repositorio>
@@ -36,21 +38,23 @@ python run.py
 
 ### Interfaces Disponíveis
 
-#### 🖥️ Interface Gráfica (Recomendado)
+#### 🖥️ Interface Gráfica (Instalação / Execução)
+
 ```bash
 python gui.py
 # ou
 python main.py --gui
 ```
 
-#### 💻 Interface de Linha de Comando
+#### 💻 Interface de Linha de Comando (CLI)
+
 ```bash
 python main.py
 ```
 
 ## 📖 Como Usar
 
-### 🖥️ Interface Gráfica
+### 🖥️ Uso da Interface Gráfica
 
 A interface gráfica oferece uma experiência visual intuitiva com:
 
@@ -64,7 +68,7 @@ A interface gráfica oferece uma experiência visual intuitiva com:
   - 🗑️ **Limpar Dados** - Limpa dados atuais da interface
   - 📁 **Abrir Excel** - Abre a planilha no Excel
 
-### 💻 Interface de Linha de Comando
+### 💻 Uso da Interface de Linha de Comando
 
 O sistema oferece as seguintes funcionalidades:
 
@@ -75,15 +79,17 @@ O sistema oferece as seguintes funcionalidades:
 5. **Sair** - Encerra o programa
 
 ### Formato de Entrada
+
 Cole o texto com os dados no seguinte formato:
 
-```
-123.456.789-09	João Silva Santos	joao.silva@email.com	(11) 99999-9999
-987.654.321-00	Maria Oliveira Costa	maria.oliveira@email.com	(21) 88888-8888
-111.222.333-44	Pedro Santos Lima	pedro.santos@email.com	(31) 77777-7777
+```text
+123.456.789-09 João Silva Santos joao.silva@email.com (11) 99999-9999
+987.654.321-00 Maria Oliveira Costa maria.oliveira@email.com (21) 88888-8888
+111.222.333-44 Pedro Santos Lima pedro.santos@email.com (31) 77777-7777
 ```
 
 **Especificações:**
+
 - Dados separados por **tabulação** ou **múltiplos espaços**
 - **CPF/CNPJ** sempre presente (com ou sem formatação)
 - **Nome** sempre presente (suporta acentos e espaços)
@@ -91,16 +97,17 @@ Cole o texto com os dados no seguinte formato:
 - **Celular** opcional (formatos brasileiros)
 
 ### Saída
+
 O sistema gera um arquivo Excel (`dados_organizados.xlsx`) com formatação profissional:
 
 | CPF/CNPJ | Nome | E-mail | Celular |
 |----------|------|--------|---------|
-| 12345678909 | João Silva Santos | joao.silva@email.com | (11) 99999-9999 |
-| 98765432100 | Maria Oliveira Costa | maria.oliveira@email.com | (21) 88888-8888 |
+| 12345678909 | João Silva Santos | <joao.silva@email.com> | (11) 99999-9999 |
+| 98765432100 | Maria Oliveira Costa | <maria.oliveira@email.com> | (21) 88888-8888 |
 
 ## 🔧 Arquitetura do Sistema
 
-```
+```text
 organizador_dados/
 ├── src/                    # Código fonte
 │   ├── validators.py      # Validação de dados
@@ -115,15 +122,18 @@ organizador_dados/
 ## 🛡️ Validações Implementadas
 
 ### CPF/CNPJ
+
 - Validação de dígitos verificadores
 - Verificação de sequências inválidas
 - Suporte a formatos com e sem pontuação
 
 ### E-mail
+
 - Validação por regex robusto
 - Verificação de formato válido
 
 ### Celular Brasileiro
+
 - Suporte a múltiplos formatos:
   - `(61) 99999-9999`
   - `61999999999`
