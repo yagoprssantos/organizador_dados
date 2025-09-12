@@ -23,43 +23,140 @@ from src.excel_exporter import export_to_excel, obter_estatisticas_planilha, lim
 
 
 class OrganizadorDadosGUI:
+    def add_tooltip(self, widget, text):
+        # Tooltip flutuante, sempre visível ao passar o mouse
+        tooltip = None
+        def show_tooltip(event):
+            nonlocal tooltip
+            if tooltip is not None:
+                return
+            x = event.x_root + 10
+            y = event.y_root + 10
+            tooltip = tk.Toplevel(widget)
+            tooltip.wm_overrideredirect(True)
+            tooltip.wm_geometry(f"+{x}+{y}")
+            label = tk.Label(tooltip, text=text, bg="#ffffe0", font=("Segoe UI", 9), relief="solid", borderwidth=1)
+            label.pack(ipadx=6, ipady=2)
+        def hide_tooltip(event):
+            nonlocal tooltip
+            if tooltip:
+                tooltip.destroy()
+                tooltip = None
+        widget.bind("<Enter>", show_tooltip)
+        widget.bind("<Leave>", hide_tooltip)
     """
     Interface gráfica para o Organizador de Dados.
     """
     
     def __init__(self, root):
         self.root = root
-        self.root.title("🎯 Organizador de Dados - Interface Gráfica")
-        self.root.geometry("900x700")
-        self.root.minsize(800, 600)
-        
-        # Configurar estilo
+        self.root.title("Organizador de Dados")
+        self.root.geometry("800x600")
+        self.root.minsize(700, 500)
         self.setup_styles()
-        
-        # Dados atuais
         self.dados_atuais: List[Dict[str, str]] = []
         self.arquivo_excel = "dados_organizados.xlsx"
-        
-        # Criar interface
-        self.create_widgets()
-        
-        # Centralizar janela
+        self.create_main_layout()
         self.center_window()
     
     def setup_styles(self):
-        """Configura os estilos da interface."""
         style = ttk.Style()
         style.theme_use('clam')
-        
-        # Configurar cores
-        style.configure('Title.TLabel', font=('Arial', 16, 'bold'), foreground='#2c3e50')
-        style.configure('Header.TLabel', font=('Arial', 12, 'bold'), foreground='#34495e')
-        style.configure('Info.TLabel', font=('Arial', 10), foreground='#7f8c8d')
-        
-        # Configurar botões
-        style.configure('Action.TButton', font=('Arial', 10, 'bold'))
-        style.configure('Success.TButton', font=('Arial', 10, 'bold'), foreground='#27ae60')
-        style.configure('Warning.TButton', font=('Arial', 10, 'bold'), foreground='#e74c3c')
+        style.configure('Title.TLabel', font=('Segoe UI', 18, 'bold'), foreground='#222')
+        style.configure('Sub.TLabel', font=('Segoe UI', 10), foreground='#666')
+        style.configure('TButton', font=('Segoe UI', 10, 'bold'), padding=6)
+        style.configure('Accent.TButton', font=('Segoe UI', 10, 'bold'), foreground='#fff', background='#0078d7')
+        style.map('Accent.TButton', background=[('active', '#005fa3')])
+
+    def create_main_layout(self):
+        self.root.rowconfigure(0, weight=1)
+        self.root.columnconfigure(0, weight=1)
+        main = ttk.Frame(self.root, padding=20)
+        main.grid(row=0, column=0, sticky="nsew")
+        main.rowconfigure(2, weight=1)
+        main.columnconfigure(0, weight=1)
+        main.columnconfigure(1, weight=1)
+
+        # Título e instrução
+        titlebar = ttk.Frame(main)
+        titlebar.grid(row=0, column=0, columnspan=2, sticky="ew")
+        titlebar.columnconfigure(0, weight=1)
+        ttk.Label(titlebar, text="Organizador de Dados", style='Title.TLabel').grid(row=0, column=0, sticky="w", pady=(0, 2))
+        btn_instr = ttk.Button(titlebar, text="Instruções", command=self.mostrar_instrucoes)
+        btn_instr.grid(row=0, column=1, sticky="e", padx=(0, 2))
+        self.add_tooltip(btn_instr, "Clique para ver instruções detalhadas de uso.")
+
+        # Instrução de fluxo para leigos
+        instrucao = ttk.Label(main, text="1. Cole os dados na caixa à esquerda.  2. Clique em 'Processar Dados'.  3. Exporte, visualize ou limpe conforme desejar.", style='Sub.TLabel', foreground='#005fa3')
+        instrucao.grid(row=1, column=0, columnspan=2, sticky="w", pady=(0, 12))
+
+        # Área central: Entrada e Dados Processados
+        center = ttk.Frame(main)
+        center.grid(row=2, column=0, columnspan=2, sticky="nsew")
+        center.columnconfigure(0, weight=1)
+        center.columnconfigure(1, weight=1)
+        center.rowconfigure(0, weight=1)
+
+        # Entrada de dados
+        entrada_frame = ttk.Frame(center)
+        entrada_frame.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
+        entrada_frame.rowconfigure(1, weight=1)
+        entrada_frame.columnconfigure(0, weight=1)
+        ttk.Label(entrada_frame, text="Entrada de Dados").grid(row=0, column=0, sticky="w")
+        self.text_input = scrolledtext.ScrolledText(
+            entrada_frame, font=('Consolas', 10), wrap=tk.WORD
+        )
+        self.text_input.grid(row=1, column=0, sticky="nsew", pady=(2, 0))
+
+        # Dados processados
+        dados_frame = ttk.Frame(center)
+        dados_frame.grid(row=0, column=1, sticky="nsew")
+        dados_frame.rowconfigure(1, weight=1)
+        dados_frame.columnconfigure(0, weight=1)
+        ttk.Label(dados_frame, text="Dados Processados").grid(row=0, column=0, sticky="w")
+        self.create_data_treeview(dados_frame)
+
+        # Barra de ações (botões)
+        actions = ttk.Frame(main)
+        actions.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(16, 0))
+        for i in range(4):
+            actions.columnconfigure(i, weight=1)
+
+        # Botão principal destacado
+        self.btn_processar = ttk.Button(actions, text="Processar Dados", command=self.processar_dados, style='Accent.TButton')
+        self.btn_processar.grid(row=0, column=0, padx=(0, 16), ipadx=10, ipady=2, sticky="ew")
+        self.add_tooltip(self.btn_processar, "Processa os dados colados na caixa à esquerda.")
+
+        # Grupo de botões secundários
+        self.btn_exportar = ttk.Button(actions, text="Exportar Excel", command=self.exportar_excel)
+        self.btn_exportar.grid(row=0, column=1, padx=(0, 8), sticky="ew")
+        self.add_tooltip(self.btn_exportar, "Exporta os dados processados para um arquivo Excel.")
+
+        self.btn_abrir_excel = ttk.Button(actions, text="Abrir Excel", command=self.abrir_excel)
+        self.btn_abrir_excel.grid(row=0, column=2, padx=(0, 8), sticky="ew")
+        self.add_tooltip(self.btn_abrir_excel, "Abre o arquivo Excel gerado no programa padrão.")
+
+        self.btn_limpar = ttk.Button(actions, text="Limpar Planilha", command=self.limpar_planilha)
+        self.btn_limpar.grid(row=0, column=3, padx=(0, 8), sticky="ew")
+        self.add_tooltip(self.btn_limpar, "Remove todos os dados do arquivo Excel.")
+
+        # Estatísticas (escondidas, acessíveis por botão)
+        stats_btn = ttk.Button(main, text="Ver Estatísticas", command=self.mostrar_estatisticas_planilha)
+        stats_btn.grid(row=4, column=0, columnspan=2, sticky="e", pady=(14, 0))
+        self.add_tooltip(stats_btn, "Mostra estatísticas detalhadas dos dados no Excel.")
+
+    def mostrar_instrucoes(self):
+        msg = (
+            "Como usar o Organizador de Dados:\n\n"
+            "1. Cole os dados na caixa à esquerda, no formato: CPF/CNPJ | Nome | E-mail | Celular.\n"
+            "   - Os campos podem ser separados por tabulação ou múltiplos espaços.\n"
+            "   - CPF/CNPJ e Nome são obrigatórios. E-mail e Celular são opcionais.\n\n"
+            "2. Clique em 'Processar Dados' para ver os dados organizados à direita.\n"
+            "3. Use os botões para exportar para Excel, abrir o arquivo ou limpar a planilha.\n\n"
+            "Dica: Você pode apagar os dados manualmente na caixa de entrada a qualquer momento.\n"
+            "Se precisar de ajuda, clique novamente neste botão."
+        )
+        messagebox.showinfo("Instruções de Uso", msg)
     
     def center_window(self):
         """Centraliza a janela na tela."""
@@ -74,7 +171,6 @@ class OrganizadorDadosGUI:
         """Cria todos os widgets da interface."""
         # Frame principal
         main_frame = ttk.Frame(self.root, padding="20")
-        main_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
         
         # Configurar grid
         self.root.columnconfigure(0, weight=1)
@@ -86,171 +182,25 @@ class OrganizadorDadosGUI:
         title_label = ttk.Label(main_frame, text="🎯 Organizador de Dados", style='Title.TLabel')
         title_label.grid(row=0, column=0, columnspan=3, pady=(0, 20))
         
-        # Frame de instruções
-        self.create_instructions_frame(main_frame, 1)
-        
-        # Frame principal de conteúdo
-        self.create_main_content_frame(main_frame, 2)
-        
-        # Frame de estatísticas
-        self.create_stats_frame(main_frame, 3)
-        
-        # Frame de botões
-        self.create_buttons_frame(main_frame, 4)
-    
-    def create_instructions_frame(self, parent, row):
-        """Cria o frame de instruções."""
-        instructions_frame = ttk.LabelFrame(parent, text="📋 Instruções", padding="10")
-        instructions_frame.grid(row=row, column=0, columnspan=3, sticky=(tk.W, tk.E), pady=(0, 10))
-        
-        instructions_text = (
-            "Cole os dados no formato: CPF/CNPJ | Nome | E-mail | Celular\n"
-            "• Dados separados por tabulação ou múltiplos espaços\n"
-            "• CPF/CNPJ e Nome são obrigatórios\n"
-            "• E-mail e Celular são opcionais"
-        )
-        
-        instructions_label = ttk.Label(instructions_frame, text=instructions_text, style='Info.TLabel')
-        instructions_label.grid(row=0, column=0, sticky=(tk.W, tk.E))
-    
-    def create_main_content_frame(self, parent, row):
-        """Cria o frame principal de conteúdo."""
-        content_frame = ttk.Frame(parent)
-        content_frame.grid(row=row, column=0, columnspan=3, sticky=(tk.W, tk.E, tk.N, tk.S), pady=(0, 10))
-        content_frame.columnconfigure(0, weight=1)
-        content_frame.rowconfigure(0, weight=1)
-        
-        # Frame da esquerda - Entrada de dados
-        left_frame = ttk.LabelFrame(content_frame, text="📝 Entrada de Dados", padding="10")
-        left_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S), padx=(0, 5))
-        left_frame.columnconfigure(0, weight=1)
-        left_frame.rowconfigure(0, weight=1)
-        
-        # Área de texto para entrada
-        self.text_input = scrolledtext.ScrolledText(
-            left_frame, 
-            height=15, 
-            width=50,
-            font=('Consolas', 10),
-            wrap=tk.WORD
-        )
-        self.text_input.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
-        
-        # Frame da direita - Dados processados
-        right_frame = ttk.LabelFrame(content_frame, text="📊 Dados Processados", padding="10")
-        right_frame.grid(row=0, column=1, sticky=(tk.W, tk.E, tk.N, tk.S), padx=(5, 0))
-        right_frame.columnconfigure(0, weight=1)
-        right_frame.rowconfigure(0, weight=1)
-        
-        # Treeview para mostrar dados processados
-        self.create_data_treeview(right_frame)
+
     
     def create_data_treeview(self, parent):
-        """Cria a treeview para mostrar os dados processados."""
-        # Frame para a treeview
-        tree_frame = ttk.Frame(parent)
-        tree_frame.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
-        tree_frame.columnconfigure(0, weight=1)
-        tree_frame.rowconfigure(0, weight=1)
-        
-        # Definir colunas
         columns = ('CPF/CNPJ', 'Nome', 'E-mail', 'Celular')
-        
-        # Criar treeview
-        self.data_tree = ttk.Treeview(tree_frame, columns=columns, show='headings', height=15)
-        
-        # Configurar colunas
-        self.data_tree.heading('CPF/CNPJ', text='CPF/CNPJ')
-        self.data_tree.heading('Nome', text='Nome')
-        self.data_tree.heading('E-mail', text='E-mail')
-        self.data_tree.heading('Celular', text='Celular')
-        
-        # Configurar larguras das colunas
-        self.data_tree.column('CPF/CNPJ', width=120, minwidth=100)
-        self.data_tree.column('Nome', width=200, minwidth=150)
-        self.data_tree.column('E-mail', width=200, minwidth=150)
-        self.data_tree.column('Celular', width=120, minwidth=100)
-        
-        # Scrollbar para a treeview
-        tree_scrollbar = ttk.Scrollbar(tree_frame, orient=tk.VERTICAL, command=self.data_tree.yview)
-        self.data_tree.configure(yscrollcommand=tree_scrollbar.set)
-        
-        # Grid
-        self.data_tree.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
-        tree_scrollbar.grid(row=0, column=1, sticky=(tk.N, tk.S))
+        tree_frame = ttk.Frame(parent)
+        tree_frame.grid(row=1, column=0, sticky="nsew")
+        parent.rowconfigure(1, weight=1)
+        parent.columnconfigure(0, weight=1)
+        self.data_tree = ttk.Treeview(tree_frame, columns=columns, show='headings')
+        for col in columns:
+            self.data_tree.heading(col, text=col)
+            self.data_tree.column(col, width=120 if col in ('CPF/CNPJ', 'Celular') else 180, minwidth=80, stretch=True)
+        vsb = ttk.Scrollbar(tree_frame, orient=tk.VERTICAL, command=self.data_tree.yview)
+        self.data_tree.configure(yscrollcommand=vsb.set)
+        self.data_tree.grid(row=0, column=0, sticky="nsew")
+        vsb.grid(row=0, column=1, sticky="ns")
+        tree_frame.rowconfigure(0, weight=1)
+        tree_frame.columnconfigure(0, weight=1)
     
-    def create_stats_frame(self, parent, row):
-        """Cria o frame de estatísticas."""
-        stats_frame = ttk.LabelFrame(parent, text="📈 Estatísticas", padding="10")
-        stats_frame.grid(row=row, column=0, columnspan=3, sticky=(tk.W, tk.E), pady=(0, 10))
-        
-        # Frame para as estatísticas
-        stats_content = ttk.Frame(stats_frame)
-        stats_content.grid(row=0, column=0, sticky=(tk.W, tk.E))
-        
-        # Labels de estatísticas
-        self.stats_labels = {}
-        stats_info = [
-            ('total', 'Total de registros:'),
-            ('email', 'Com e-mail:'),
-            ('celular', 'Com celular:'),
-            ('completos', 'Completos:'),
-            ('incompletos', 'Incompletos:')
-        ]
-        
-        for i, (key, text) in enumerate(stats_info):
-            label = ttk.Label(stats_content, text=text, style='Info.TLabel')
-            label.grid(row=0, column=i*2, padx=(0, 5), sticky=tk.W)
-            
-            value_label = ttk.Label(stats_content, text='0', style='Header.TLabel')
-            value_label.grid(row=0, column=i*2+1, padx=(0, 20), sticky=tk.W)
-            self.stats_labels[key] = value_label
-    
-    def create_buttons_frame(self, parent, row):
-        """Cria o frame de botões."""
-        buttons_frame = ttk.Frame(parent)
-        buttons_frame.grid(row=row, column=0, columnspan=3, sticky=(tk.W, tk.E), pady=(0, 10))
-        
-        # Botões
-        self.btn_processar = ttk.Button(
-            buttons_frame, 
-            text="🔄 Processar Dados", 
-            command=self.processar_dados,
-            style='Action.TButton'
-        )
-        self.btn_processar.grid(row=0, column=0, padx=(0, 10))
-        
-        self.btn_exportar = ttk.Button(
-            buttons_frame, 
-            text="📊 Exportar Excel", 
-            command=self.exportar_excel,
-            style='Success.TButton'
-        )
-        self.btn_exportar.grid(row=0, column=1, padx=(0, 10))
-        
-        self.btn_limpar = ttk.Button(
-            buttons_frame, 
-            text="🧹 Limpar Planilha", 
-            command=self.limpar_planilha,
-            style='Warning.TButton'
-        )
-        self.btn_limpar.grid(row=0, column=2, padx=(0, 10))
-        
-        self.btn_limpar_dados = ttk.Button(
-            buttons_frame, 
-            text="🗑️ Limpar Dados", 
-            command=self.limpar_dados_atuais,
-            style='Warning.TButton'
-        )
-        self.btn_limpar_dados.grid(row=0, column=3, padx=(0, 10))
-        
-        self.btn_abrir_excel = ttk.Button(
-            buttons_frame, 
-            text="📁 Abrir Excel", 
-            command=self.abrir_excel,
-            style='Action.TButton'
-        )
-        self.btn_abrir_excel.grid(row=0, column=4)
     
     def processar_dados(self):
         """Processa os dados inseridos na caixa de texto."""
@@ -292,20 +242,9 @@ class OrganizadorDadosGUI:
                 dados.get('celular', '')
             ))
     
+    # Estatísticas agora são exibidas apenas em modal, não na tela principal
     def atualizar_estatisticas(self):
-        """Atualiza as estatísticas exibidas."""
-        if not self.dados_atuais:
-            for label in self.stats_labels.values():
-                label.config(text='0')
-            return
-        
-        stats = validar_dados_entrada(self.dados_atuais)
-        
-        self.stats_labels['total'].config(text=str(stats['total_linhas']))
-        self.stats_labels['email'].config(text=str(stats['linhas_com_email']))
-        self.stats_labels['celular'].config(text=str(stats['linhas_com_celular']))
-        self.stats_labels['completos'].config(text=str(stats['linhas_completas']))
-        self.stats_labels['incompletos'].config(text=str(stats['linhas_incompletas']))
+        pass
     
     def exportar_excel(self):
         """Exporta os dados para Excel."""
