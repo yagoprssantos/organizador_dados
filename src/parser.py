@@ -1,11 +1,33 @@
 """
-Módulo de parsing de texto para o organizador de dados.
+Organizador de Dados - Parser de Texto
+======================================
 
-Este módulo contém funções para processar texto bruto e extrair dados estruturados.
+Módulo responsável por processar texto bruto e extrair dados estruturados de forma flexível.
+
+Principais recursos:
+- Processamento de texto com separadores variados (tabs, espaços, pipes)
+- Detecção automática de CPF/CNPJ, e-mails, celulares e nomes
+- Validação em tempo real dos dados extraídos
+- Suporte a dados sem CPF (nome + e-mail)
+- Geração de estatísticas de processamento
+
+Formatos aceitos:
+- Formato completo: CPF/CNPJ | Nome | E-mail | Celular
+- Formato simples: Nome | E-mail
+- Separadores: tabulação, múltiplos espaços, pipes
+
+Desenvolvido por: yagoprssantos
+Versão: 2.0.0
+Data: 2024
 """
 
 import re
+import logging
 from typing import List, Dict, Optional
+
+# Configuração de logging
+logger = logging.getLogger(__name__)
+
 try:
     from .validators import is_cpf_cnpj, is_email, is_celular, normalizar_celular, normalizar_cpf_cnpj
 except ImportError:
@@ -15,20 +37,31 @@ except ImportError:
 def parse_input(texto: str) -> List[Dict[str, str]]:
     """
     Processa o texto de entrada e retorna os dados estruturados.
-    
+    Cada linha é processada para extrair CPF/CNPJ, nome, e-mail e celular.
     Args:
-        texto (str): Texto bruto contendo dados separados por tabulação ou espaços
-        
+        texto: Texto bruto contendo dados separados por tabulação, múltiplos espaços ou pipes.
     Returns:
-        List[Dict[str, str]]: Lista de dicionários com os dados organizados
+        Lista de dicionários com os dados organizados (chaves: 'cpf_cnpj', 'nome', 'email', 'celular').
     """
+    # Validação de entrada
+    if not isinstance(texto, str):
+        raise TypeError("O parâmetro 'texto' deve ser uma string")
+        
     if not texto or not texto.strip():
+        logger.info("Texto de entrada vazio ou apenas espaços")
         return []
     
-    linhas = texto.strip().split('\n')
-    dados_organizados = []
+    # Limpeza inicial do texto
+    texto_limpo = _limpar_texto(texto)
+    linhas = texto_limpo.split('\n')
     
-    for linha in linhas:
+    dados_organizados = []
+    linhas_processadas = 0
+    linhas_com_erro = 0
+    
+    logger.info(f"Iniciando processamento de {len(linhas)} linhas")
+    
+    for i, linha in enumerate(linhas, 1):
         linha = linha.strip()
         if not linha:
             continue
@@ -37,9 +70,16 @@ def parse_input(texto: str) -> List[Dict[str, str]]:
             dados_linha = _processar_linha(linha)
             if dados_linha:
                 dados_organizados.append(dados_linha)
+                linhas_processadas += 1
+            else:
+                logger.warning(f"Linha {i} não atende aos critérios mínimos: {linha[:50]}...")
         except Exception as e:
-            print(f"Erro ao processar linha: {linha[:50]}... - {str(e)}")
+            linhas_com_erro += 1
+            logger.error(f"Erro ao processar linha {i}: {linha[:50]}... - {str(e)}")
             continue
+    
+    logger.info(f"Processamento concluído: {linhas_processadas} válidas, "
+               f"{linhas_com_erro} com erro, {len(dados_organizados)} no resultado final")
     
     return dados_organizados
 
@@ -47,12 +87,10 @@ def parse_input(texto: str) -> List[Dict[str, str]]:
 def _processar_linha(linha: str) -> Optional[Dict[str, str]]:
     """
     Processa uma única linha e extrai os dados estruturados.
-    
     Args:
-        linha (str): Linha de texto a ser processada
-        
+        linha: Linha de texto a ser processada
     Returns:
-        Optional[Dict[str, str]]: Dicionário com os dados ou None se inválida
+        Dicionário com os dados ou None se inválida
     """
     # Divide a linha por tabulações ou múltiplos espaços
     campos = re.split(r'\t+|\s{2,}', linha)
@@ -105,8 +143,12 @@ def _processar_linha(linha: str) -> Optional[Dict[str, str]]:
                 nome = campo.strip()
                 break
     
-    # Valida se tem pelo menos CPF/CNPJ e nome
-    if not cpf_cnpj or not nome:
+    # Valida se tem pelo menos nome e (CPF/CNPJ ou e-mail)
+    # Agora aceita dados sem CPF se tiver email
+    if not nome:
+        return None
+    
+    if not cpf_cnpj and not email:
         return None
     
     return {
@@ -119,13 +161,11 @@ def _processar_linha(linha: str) -> Optional[Dict[str, str]]:
 
 def _limpar_texto(texto: str) -> str:
     """
-    Limpa e normaliza o texto de entrada.
-    
+    Limpa e normaliza o texto de entrada, removendo linhas e espaços extras.
     Args:
-        texto (str): Texto a ser limpo
-        
+        texto: Texto a ser limpo
     Returns:
-        str: Texto limpo e normalizado
+        Texto limpo e normalizado
     """
     # Remove quebras de linha extras
     texto = re.sub(r'\n\s*\n', '\n', texto)
@@ -139,13 +179,11 @@ def _limpar_texto(texto: str) -> str:
 
 def validar_dados_entrada(dados: List[Dict[str, str]]) -> Dict[str, int]:
     """
-    Valida os dados processados e retorna estatísticas.
-    
+    Valida os dados processados e retorna estatísticas de completude.
     Args:
-        dados (List[Dict[str, str]]): Lista de dados processados
-        
+        dados: Lista de dados processados
     Returns:
-        Dict[str, int]: Estatísticas de validação
+        Estatísticas de validação
     """
     total_linhas = len(dados)
     linhas_com_email = sum(1 for item in dados if item.get('email'))
@@ -163,13 +201,11 @@ def validar_dados_entrada(dados: List[Dict[str, str]]) -> Dict[str, int]:
 
 def extrair_dados_por_tipo(texto: str) -> Dict[str, List[str]]:
     """
-    Extrai todos os dados de cada tipo do texto.
-    
+    Extrai todos os dados de cada tipo do texto (CPF/CNPJ, e-mails, celulares, nomes).
     Args:
-        texto (str): Texto de entrada
-        
+        texto: Texto de entrada
     Returns:
-        Dict[str, List[str]]: Dicionário com listas de cada tipo de dado
+        Dicionário com listas de cada tipo de dado
     """
     linhas = texto.strip().split('\n')
     cpf_cnpjs = []

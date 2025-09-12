@@ -1,26 +1,44 @@
 """
-Módulo de exportação para Excel do organizador de dados.
+Organizador de Dados - Exportação e Análise Excel
+=================================================
 
-Este módulo contém funções para exportar dados para planilhas Excel.
+Módulo para exportação incremental, detecção de duplicatas, formatação e análise de dados em planilhas Excel.
+
+Principais recursos:
+- Exportação incremental (append) de dados
+- Detecção inteligente de duplicatas (CPF/CNPJ e e-mail)
+- Formatação automática profissional
+- Geração de estatísticas detalhadas
+- Validação e limpeza de planilhas
+
+Compatibilidade:
+- Suporte a formatos .xlsx (Excel 2007+)
+- Compatível com OpenPyXL 3.0+
+
+Desenvolvido por: yagoprssantos
+Versão: 2.0.0
+Data: 2024
 """
 
 import os
-from typing import List, Dict, Optional
+import logging
+from typing import List, Dict, Optional, Any
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.utils import get_column_letter
+
+# Configuração de logging
+logger = logging.getLogger(__name__)
 
 
 def export_to_excel(dados: List[Dict[str, str]], filename: str = "dados_organizados.xlsx", 
                    append: bool = True) -> bool:
     """
-    Exporta os dados para uma planilha Excel.
-    
+    Exporta os dados para uma planilha Excel, criando ou incrementando o arquivo.
     Args:
-        dados (List[Dict[str, str]]): Lista de dicionários com os dados
-        filename (str): Nome do arquivo Excel
-        append (bool): Se True, adiciona dados ao arquivo existente
-        
+        dados: Lista de dicionários com os dados
+        filename: Nome do arquivo Excel
+        append: Se True, adiciona dados ao arquivo existente
     Returns:
         bool: True se a exportação foi bem-sucedida, False caso contrário
     """
@@ -29,11 +47,11 @@ def export_to_excel(dados: List[Dict[str, str]], filename: str = "dados_organiza
             workbook = load_workbook(filename)
             worksheet = workbook.active
             # Encontra a próxima linha vazia
-            next_row = worksheet.max_row + 1
+            next_row = worksheet.max_row + 1  # type: ignore[attr-defined]
         else:
             workbook = Workbook()
             worksheet = workbook.active
-            worksheet.title = "Dados Organizados"
+            worksheet.title = "Dados Organizados"  # type: ignore[attr-defined]
             next_row = 1
             
             # Adiciona cabeçalhos
@@ -59,8 +77,7 @@ def export_to_excel(dados: List[Dict[str, str]], filename: str = "dados_organiza
 
 def _adicionar_cabecalhos(worksheet) -> None:
     """
-    Adiciona os cabeçalhos da planilha.
-    
+    Adiciona os cabeçalhos da planilha com formatação profissional.
     Args:
         worksheet: Planilha do openpyxl
     """
@@ -76,11 +93,10 @@ def _adicionar_cabecalhos(worksheet) -> None:
 def _adicionar_linha_dados(worksheet, dados: Dict[str, str], row: int) -> None:
     """
     Adiciona uma linha de dados à planilha.
-    
     Args:
         worksheet: Planilha do openpyxl
-        dados (Dict[str, str]): Dados da linha
-        row (int): Número da linha
+        dados: Dados da linha
+        row: Número da linha
     """
     colunas = ["cpf_cnpj", "nome", "email", "celular"]
     
@@ -91,8 +107,7 @@ def _adicionar_linha_dados(worksheet, dados: Dict[str, str], row: int) -> None:
 
 def _ajustar_formatacao(worksheet) -> None:
     """
-    Ajusta a formatação da planilha.
-    
+    Ajusta a formatação da planilha (largura, altura, alinhamento).
     Args:
         worksheet: Planilha do openpyxl
     """
@@ -119,25 +134,20 @@ def _ajustar_formatacao(worksheet) -> None:
 
 def criar_planilha_vazia(filename: str = "dados_organizados.xlsx") -> bool:
     """
-    Cria uma planilha Excel vazia com cabeçalhos.
-    
+    Cria uma planilha Excel vazia com cabeçalhos e formatação.
     Args:
-        filename (str): Nome do arquivo Excel
-        
+        filename: Nome do arquivo Excel
     Returns:
         bool: True se criada com sucesso, False caso contrário
     """
     try:
         workbook = Workbook()
         worksheet = workbook.active
-        worksheet.title = "Dados Organizados"
-        
+        worksheet.title = "Dados Organizados"  # type: ignore[attr-defined]
         _adicionar_cabecalhos(worksheet)
         _ajustar_formatacao(worksheet)
-        
         workbook.save(filename)
         return True
-        
     except Exception as e:
         print(f"Erro ao criar planilha vazia: {str(e)}")
         return False
@@ -145,37 +155,30 @@ def criar_planilha_vazia(filename: str = "dados_organizados.xlsx") -> bool:
 
 def obter_estatisticas_planilha(filename: str) -> Optional[Dict[str, int]]:
     """
-    Obtém estatísticas da planilha Excel.
-    
+    Obtém estatísticas da planilha Excel (totais, completos, incompletos).
     Args:
-        filename (str): Nome do arquivo Excel
-        
+        filename: Nome do arquivo Excel
     Returns:
         Optional[Dict[str, int]]: Estatísticas ou None se erro
     """
     try:
         if not os.path.exists(filename):
             return None
-            
         workbook = load_workbook(filename)
         worksheet = workbook.active
-        
-        total_linhas = worksheet.max_row - 1  # Exclui cabeçalho
+        total_linhas = worksheet.max_row - 1  # type: ignore[attr-defined]  # Exclui cabeçalho
         linhas_com_email = 0
         linhas_com_celular = 0
         linhas_completas = 0
-        
-        for row in range(2, worksheet.max_row + 1):
-            email = worksheet.cell(row=row, column=3).value
-            celular = worksheet.cell(row=row, column=4).value
-            
+        for row in range(2, worksheet.max_row + 1):  # type: ignore[attr-defined]
+            email = worksheet.cell(row=row, column=3).value  # type: ignore[attr-defined]
+            celular = worksheet.cell(row=row, column=4).value  # type: ignore[attr-defined]
             if email:
                 linhas_com_email += 1
             if celular:
                 linhas_com_celular += 1
             if email and celular:
                 linhas_completas += 1
-        
         return {
             'total_linhas': total_linhas,
             'linhas_com_email': linhas_com_email,
@@ -183,7 +186,6 @@ def obter_estatisticas_planilha(filename: str) -> Optional[Dict[str, int]]:
             'linhas_completas': linhas_completas,
             'linhas_incompletas': total_linhas - linhas_completas
         }
-        
     except Exception as e:
         print(f"Erro ao obter estatísticas: {str(e)}")
         return None
@@ -192,10 +194,8 @@ def obter_estatisticas_planilha(filename: str) -> Optional[Dict[str, int]]:
 def limpar_planilha(filename: str) -> bool:
     """
     Limpa todos os dados da planilha, mantendo apenas os cabeçalhos.
-    
     Args:
-        filename (str): Nome do arquivo Excel
-        
+        filename: Nome do arquivo Excel
     Returns:
         bool: True se limpeza foi bem-sucedida, False caso contrário
     """
@@ -207,8 +207,8 @@ def limpar_planilha(filename: str) -> bool:
         worksheet = workbook.active
         
         # Remove todas as linhas exceto a primeira (cabeçalho)
-        for row in range(worksheet.max_row, 1, -1):
-            worksheet.delete_rows(row)
+        for row in range(worksheet.max_row, 1, -1):  # type: ignore[attr-defined]
+            worksheet.delete_rows(row)  # type: ignore[attr-defined]
         
         workbook.save(filename)
         return True
@@ -218,38 +218,108 @@ def limpar_planilha(filename: str) -> bool:
         return False
 
 
-def exportar_apenas_novos_dados(dados: List[Dict[str, str]], filename: str = "dados_organizados.xlsx") -> bool:
+def detectar_duplicatas(dados: List[Dict[str, str]], filename: str) -> Dict[str, List[Dict]]:
     """
-    Exporta apenas dados novos que não existem na planilha.
-    
+    Detecta duplicatas baseado em CPF/CNPJ ou e-mail em relação ao Excel.
     Args:
-        dados (List[Dict[str, str]]): Lista de dados a serem adicionados
-        filename (str): Nome do arquivo Excel
-        
+        dados: Dados a serem verificados
+        filename: Nome do arquivo Excel
     Returns:
-        bool: True se exportação foi bem-sucedida, False caso contrário
+        Dict[str, List[Dict]]: Dicionário com duplicatas encontradas e dados novos
     """
     try:
-        # Carrega dados existentes
-        dados_existentes = set()
+        dados_existentes = {}
+        duplicatas = []
+        
+        # Carrega dados existentes da planilha
         if os.path.exists(filename):
             workbook = load_workbook(filename)
             worksheet = workbook.active
             
-            for row in range(2, worksheet.max_row + 1):
-                cpf_cnpj = worksheet.cell(row=row, column=1).value
+            for row in range(2, worksheet.max_row + 1):  # type: ignore[attr-defined]
+                cpf_cnpj = worksheet.cell(row=row, column=1).value or ""  # type: ignore[attr-defined]
+                email = worksheet.cell(row=row, column=3).value or ""  # type: ignore[attr-defined]
+                
                 if cpf_cnpj:
-                    dados_existentes.add(cpf_cnpj)
+                    dados_existentes[cpf_cnpj] = row
+                if email:
+                    dados_existentes[email] = row
         
-        # Filtra apenas dados novos
-        dados_novos = [item for item in dados if item.get('cpf_cnpj') not in dados_existentes]
+        # Verifica cada novo dado
+        dados_novos = []
+        for item in dados:
+            cpf_cnpj = item.get('cpf_cnpj', '')
+            email = item.get('email', '')
+            
+            # Verifica duplicatas por CPF/CNPJ ou e-mail
+            eh_duplicata = False
+            if cpf_cnpj and cpf_cnpj in dados_existentes:
+                duplicatas.append({
+                    'dado': item,
+                    'motivo': f"CPF/CNPJ {cpf_cnpj} já existe",
+                    'linha_existente': dados_existentes[cpf_cnpj]
+                })
+                eh_duplicata = True
+            elif email and email in dados_existentes:
+                duplicatas.append({
+                    'dado': item,
+                    'motivo': f"E-mail {email} já existe",
+                    'linha_existente': dados_existentes[email]
+                })
+                eh_duplicata = True
+            
+            if not eh_duplicata:
+                dados_novos.append(item)
         
-        if not dados_novos:
-            print("Nenhum dado novo para adicionar.")
-            return True
-        
-        return export_to_excel(dados_novos, filename, append=True)
+        return {
+            'dados_novos': dados_novos,
+            'duplicatas': duplicatas
+        }
         
     except Exception as e:
-        print(f"Erro ao exportar dados novos: {str(e)}")
-        return False
+        print(f"Erro ao detectar duplicatas: {str(e)}")
+        return {'dados_novos': dados, 'duplicatas': []}
+
+
+def exportar_apenas_novos_dados(dados: List[Dict[str, str]], filename: str = "dados_organizados.xlsx") -> Dict[str, Any]:
+    """
+    Exporta apenas dados novos (não duplicados) para a planilha.
+    Args:
+        dados: Lista de dados a serem adicionados
+        filename: Nome do arquivo Excel
+    Returns:
+        Dict[str, any]: Resultado da exportação com estatísticas
+    """
+    try:
+        resultado_duplicatas = detectar_duplicatas(dados, filename)
+        dados_novos = resultado_duplicatas['dados_novos']
+        duplicatas = resultado_duplicatas['duplicatas']
+        
+        if not dados_novos and not duplicatas:
+            return {
+                'sucesso': True,
+                'dados_adicionados': 0,
+                'duplicatas_encontradas': 0,
+                'mensagem': "Nenhum dado para processar."
+            }
+        
+        # Exporta apenas dados novos
+        sucesso_export = True
+        if dados_novos:
+            sucesso_export = export_to_excel(dados_novos, filename, append=True)
+        
+        return {
+            'sucesso': sucesso_export,
+            'dados_adicionados': len(dados_novos),
+            'duplicatas_encontradas': len(duplicatas),
+            'duplicatas': duplicatas,
+            'mensagem': f"{len(dados_novos)} novos dados adicionados. {len(duplicatas)} duplicatas ignoradas."
+        }
+        
+    except Exception as e:
+        return {
+            'sucesso': False,
+            'dados_adicionados': 0,
+            'duplicatas_encontradas': 0,
+            'mensagem': f"Erro ao exportar dados novos: {str(e)}"
+        }

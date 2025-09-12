@@ -1,23 +1,59 @@
 #!/usr/bin/env python3
 """
-Organizador de Dados - Programa Principal
+Organizador de Dados - Programa Principal (Versão 2.0)
 
-Este programa permite organizar dados de texto bruto em planilhas Excel de forma
-estruturada e confiável. Suporta CPF/CNPJ, nomes, e-mails e celulares brasileiros.
+Sistema avançado de organização de dados pessoais com interface gráfica moderna,
+processamento inteligente, detecção de duplicatas e exportação incremental para Excel.
+
+Principais funcionalidades da v2.0:
+    - ✅ Exportação incremental (não sobrescreve dados existentes)
+    - ✅ Visualizador/editor de dados avançado
+    - ✅ Detecção automática de duplicatas
+    - ✅ Suporte a dados sem CPF (nome + e-mail)
+    - ✅ Código profissional com documentação completa
+
+Este módulo fornece tanto uma interface de linha de comando quanto a integração
+com a interface gráfica principal.
+
+Uso:
+    python main.py              # Inicia interface gráfica
+    python main.py --cli        # Modo linha de comando
+    python main.py --help       # Mostra ajuda
 
 Autor: Organizador de Dados
-Versão: 1.0.0
+Versão: 2.0.0
+Data: 2024
+Licença: MIT
 """
 
 import os
 import sys
+import argparse
+import logging
 from typing import List, Dict, Optional
+
+# Configuração de logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler('organizador_dados.log'),
+        logging.StreamHandler()
+    ]
+)
+
+logger = logging.getLogger(__name__)
 
 # Adiciona o diretório src ao path para importar os módulos
 sys.path.append(os.path.join(os.path.dirname(__file__), 'src'))
 
-from src.parser import parse_input, validar_dados_entrada
-from src.excel_exporter import export_to_excel, criar_planilha_vazia, obter_estatisticas_planilha, limpar_planilha
+try:
+    from src.parser import parse_input, validar_dados_entrada
+    from src.excel_exporter import export_to_excel, criar_planilha_vazia, obter_estatisticas_planilha, limpar_planilha
+    from src.excel_exporter import exportar_apenas_novos_dados, detectar_duplicatas
+except ImportError as e:
+    logger.error(f"Erro ao importar módulos: {e}")
+    sys.exit(1)
 
 
 class OrganizadorDados:
