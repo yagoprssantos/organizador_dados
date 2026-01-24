@@ -1,146 +1,103 @@
-
 # Organizador de Dados
 
-**Organize, valide e exporte dados pessoais para Excel de forma profissional, incremental e segura.**
+## Tabela de Conteúdos
 
-Interface moderna • Validação robusta • Exportação incremental • Visualização avançada
+1. [Sobre o Projeto](#sobre-o-projeto)
+2. [Instalação](#instalação)
+3. [Como Usar](#como-usar)
+4. [Funcionalidades](#funcionalidades)
+5. [Estrutura do Projeto](#estrutura-do-projeto)
+6. [Módulos Principais](#módulos-principais)
 
 ## Sobre o Projeto
 
-O Organizador de Dados é uma aplicação Python desktop para processar, validar e organizar dados pessoais (CPF/CNPJ, nome, e-mail, celular) de forma incremental e profissional. Possui interface gráfica inspirada no Windows 11, exportação incremental para Excel, detecção de duplicatas e visualizador/editor avançado.
+O Organizador de Dados é uma aplicação desktop em Python para processar, validar, organizar e exportar dados pessoais (CPF/CNPJ, nome, e-mail e celular). Oferece interface gráfica moderna, exportação incremental para Excel, detecção de duplicatas e um visualizador/editor para revisão e correção antes da exportação.
 
-## Principais Funcionalidades
+## Instalação
 
-- **Processamento inteligente**: Aceita dados com separadores variados (tabs, espaços, pipes)
-- **Validação robusta**: CPF/CNPJ, e-mails e celulares brasileiros com algoritmos oficiais
-- **Exportação incremental**: Dados são adicionados à planilha sem sobrescrever
-- **Detecção de duplicatas**: Por CPF/CNPJ e e-mail, com resolução interativa
-- **Visualizador/editor avançado**: Edição, validação visual e remoção de duplicatas
-- **Estatísticas detalhadas**: Relatórios de completude e qualidade
-- **Interface moderna**: Inspirada no Windows 11, responsiva e acessível
+Certifique-se de ter Python 3.11+ instalado: https://www.python.org/downloads
 
-## Instalação e Execução
-
-### Pré-requisitos
-
-- Python 3.11 ou superior
-- pip (gerenciador de pacotes do Python)
-
-### Instalação
+Clone o repositório e instale as dependências:
 
 ```bash
-# Clone o repositório
-git clone <url-do-repositorio>
+git clone https://github.com/yagoprssantos/organizador-dados.git
 cd organizador_dados
-
-# Instale as dependências
 pip install -r requirements.txt
 ```
 
 ## Como Usar
 
-### Interface Gráfica (GUI)
+Interface Gráfica (GUI):
 
 ```bash
 python gui.py
 ```
 
-### Visualizador/Editor Avançado
+Visualizador/Editor Avançado:
 
 ```bash
 python data_viewer.py
 ```
 
-### Linha de Comando (CLI)
+Linha de Comando (CLI):
 
 ```bash
 python main.py
 ```
 
-### Principais Recursos da Interface Gráfica
+Use `python main.py --help` para ver opções da CLI.
 
-- **Entrada de Dados**: Cole ou digite dados na caixa de texto
-- **Tabela Visual**: Veja os dados processados em tempo real
-- **Estatísticas Dinâmicas**: Acompanhe a qualidade dos dados
-- **Botões de Ação**:
-  - Processar Dados: Adiciona dados à tabela
-  - Exportar Excel: Salva tudo em uma planilha
-  - Limpar Planilha: Remove todos os dados do Excel
-  - Limpar Dados: Limpa apenas a interface
-  - Abrir Excel: Abre a planilha gerada
+## Funcionalidades
 
-### CLI (Linha de Comando)
+- Processamento tolerante a separadores (tabs, múltiplos espaços, pipes)
+- Validação de CPF/CNPJ, e-mail e celular (algoritmos e regexs nacionais)
+- Exportação incremental para Excel (não sobrescreve dados existentes)
+- Detecção de duplicatas por CPF/CNPJ e e-mail
+- Visualizador/Editor para corrigir, validar e remover duplicatas
+- Estatísticas de completude e qualidade dos registros
 
-Permite processar, exportar, limpar e obter estatísticas dos dados via terminal.
-Veja `python main.py --help` para opções.
+## Estrutura do Projeto
 
-### Formato de Entrada Aceito
-
-Cole os dados no formato:
-
-```text
-123.456.789-09 João Silva joao@email.com (11) 99999-9999
-987.654.321-00 Maria Oliveira maria@email.com (21) 88888-8888
 ```
-
-**Separadores:** Tabulação, múltiplos espaços ou pipes
-
-**Campos:** CPF/CNPJ, Nome, E-mail (opcional), Celular (opcional)
-
-### Saída
-
-Gera o arquivo `dados_organizados.xlsx` com colunas:
-
-| CPF/CNPJ     | Nome           | E-mail           | Celular         |
-|--------------|----------------|------------------|-----------------|
-| 12345678909  | João Silva     | [joao@email.com](mailto:joao@email.com)   | (11) 99999-9999 |
-| 98765432100  | Maria Oliveira | [maria@email.com](mailto:maria@email.com)  | (21) 88888-8888 |
-
-## Arquitetura do Projeto
-
-```text
 organizador_dados/
-├── src/                # Código fonte principal
-│   ├── validators.py   # Validação de dados
-│   ├── parser.py       # Processamento de texto
-│   └── excel_exporter.py # Exportação Excel
-├── gui.py              # Interface gráfica principal
-├── data_viewer.py      # Visualizador/editor avançado
-├── main.py             # CLI e integração
-├── requirements.txt    # Dependências
-└── README.md           # Documentação
+├── src/
+│   ├── parser.py          # Processamento e extração de dados do texto
+│   ├── validators.py      # Funções de validação (CPF/CNPJ, e-mail, celular)
+│   └── excel_exporter.py  # Exportação incremental e utilitários Excel
+├── gui.py                 # Interface gráfica principal (Tkinter + ttk)
+├── data_viewer.py         # Visualizador/editor avançado de registros
+├── main.py                # CLI e integração das funcionalidades
+├── requirements.txt       # Dependências do projeto
+├── tests/                 # Testes unitários
+└── README.md              # Documentação
 ```
 
-## Validações Implementadas
+## Módulos Principais
 
-**CPF/CNPJ:** Dígitos verificadores, formatos flexíveis, rejeição de sequências inválidas
-**E-mail:** Regex robusto, formato padrão
-**Celular:** Suporte a formatos nacionais, validação de DDD e dígito 9
+- `src/parser.py`:
+  - Lê e processa texto de entrada aplicando separadores tolerantes e extraindo campos (CPF/CNPJ, nome, e-mail, celular).
+
+- `src/validators.py`:
+  - Contém validações de CPF/CNPJ, e-mail e celular, além de funções de normalização.
+
+- `src/excel_exporter.py`:
+  - Exporta dados para Excel de forma incremental, obtém estatísticas da planilha e detecta duplicatas.
+
+- `gui.py`:
+  - UI principal com entrada de texto, tabela de visualização e ações (processar, exportar, limpar, abrir visualizador).
+
+- `data_viewer.py`:
+  - Ferramenta para revisar, editar e validar registros antes da exportação; possui recursos de detecção e resolução de duplicatas.
+
+- `main.py`:
+  - CLI para processar texto, exportar para Excel e exibir estatísticas; integra os módulos do `src`.
 
 ## Testes
 
-Execute os testes unitários:
+Execute os testes unitários com:
 
 ```bash
 python -m pytest tests/
 ```
 
-## Funcionalidades Avançadas
-
-- Adição incremental de dados
-- Detecção e remoção de duplicatas
-- Formatação profissional de planilhas
-- Estatísticas detalhadas e relatórios
-- Sistema robusto e tolerante a falhas
-
-## Aviso Legal
-
-Este é um sistema proprietário e autoral. O código é de propriedade exclusiva do desenvolvedor e não pode ser copiado, modificado ou distribuído sem autorização expressa.
-
-## Suporte
-
-Para dúvidas ou suporte técnico, entre em contato com o desenvolvedor.
-
 ---
-
-**Desenvolvido com excelência para organização eficiente de dados.**
